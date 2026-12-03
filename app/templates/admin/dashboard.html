@@ -1,0 +1,431 @@
+
+{% extends "admin/base.html" %}
+
+
+{% block title %}
+
+    Visão geral
+
+{% endblock %}
+
+
+{% macro formatar_numero(valor) %}
+
+    {{ "{:,}".format(valor or 0).replace(",", ".") }}
+
+{% endmacro %}
+
+
+{% macro formatar_percentual(valor) %}
+
+    {% if valor is not none %}
+
+        {{ "%.2f"|format(valor)|replace(".", ",") }}%
+
+    {% else %}
+
+        —
+
+    {% endif %}
+
+{% endmacro %}
+
+
+{% block content %}
+
+    <!-- CABEÇALHO -->
+
+    <div class="dashboard-header">
+
+        <div class="page-header">
+
+            <h1>Visão geral</h1>
+
+            <p>
+                Acompanhamento das pesquisas
+                de clima organizacional.
+            </p>
+
+        </div>
+
+        <!-- FILTRO DE CAMPANHAS -->
+
+        <form method="GET"
+              action="{{ url_for('admin.dashboard') }}"
+              class="dashboard-filter">
+
+            <label for="id_campanha">
+
+                Campanha
+
+            </label>
+
+            <select name="id_campanha"
+                    id="id_campanha"
+                    onchange="this.form.submit()">
+
+                <option value="">
+
+                    Todas as campanhas
+
+                </option>
+
+                {% for campanha in campanhas_filtro %}
+
+                    <option
+                        value="{{ campanha.id_campanha }}"
+
+                        {% if id_campanha_selecionada
+                              == campanha.id_campanha %}
+
+                            selected
+
+                        {% endif %}>
+
+                        {{ campanha.campanha }}
+                        — {{ campanha.ano_referencia }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </form>
+
+    </div>
+
+
+    <!-- INDICADORES -->
+
+    {% set cards = [
+
+        (
+            "◉",
+            "Campanhas ativas",
+            indicadores.campanhas_ativas,
+            "Campanhas em período de participação",
+            false
+        ),
+
+        (
+            "♙",
+            "Colaboradores elegíveis",
+            indicadores.total_elegiveis,
+            "População prevista nas campanhas",
+            false
+        ),
+
+        (
+            "◇",
+            "Tokens emitidos",
+            indicadores.tokens_gerados,
+            "Credenciais de participação geradas",
+            false
+        ),
+
+        (
+            "▤",
+            "Questionários iniciados",
+            indicadores.questionarios_iniciados,
+            "Participações iniciadas",
+            false
+        ),
+
+        (
+            "◷",
+            "Em andamento",
+            indicadores.questionarios_em_andamento,
+            "Questionários não finalizados",
+            false
+        ),
+
+        (
+            "✓",
+            "Questionários finalizados",
+            indicadores.questionarios_finalizados,
+            "Participações concluídas",
+            false
+        ),
+
+        (
+            "%",
+            "Taxa de participação",
+            indicadores.taxa_participacao,
+            "Finalizados sobre elegíveis",
+            true
+        ),
+
+        (
+            "%",
+            "Taxa de conclusão",
+            indicadores.taxa_conclusao,
+            "Finalizados sobre iniciados",
+            true
+        )
+
+    ] %}
+
+
+    <div class="kpi-grid">
+
+        {% for icone, titulo, valor, descricao,
+               percentual in cards %}
+
+            <div class="kpi-card">
+
+                <div class="kpi-icon">
+
+                    {{ icone }}
+
+                </div>
+
+                <div class="kpi-label">
+
+                    {{ titulo }}
+
+                </div>
+
+                <div class="kpi-value">
+
+                    {% if percentual %}
+
+                        {{ formatar_percentual(valor) }}
+
+                    {% else %}
+
+                        {{ formatar_numero(valor) }}
+
+                    {% endif %}
+
+                </div>
+
+                <div class="kpi-description">
+
+                    {{ descricao }}
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- PROGRESSO DA PARTICIPAÇÃO -->
+
+    <section class="panel">
+
+        <div class="panel-header">
+
+            <h2>Progresso da participação</h2>
+
+        </div>
+
+        <div class="panel-body">
+
+            {% set progresso = [
+
+                (
+                    "Tokens emitidos",
+                    indicadores.tokens_gerados,
+                    indicadores.percentual_tokens,
+                    "progress-blue"
+                ),
+
+                (
+                    "Questionários iniciados",
+                    indicadores.questionarios_iniciados,
+                    indicadores.percentual_iniciados,
+                    "progress-orange"
+                ),
+
+                (
+                    "Questionários finalizados",
+                    indicadores.questionarios_finalizados,
+                    indicadores.taxa_participacao,
+                    "progress-green"
+                )
+
+            ] %}
+
+            {% for titulo, quantidade, percentual,
+                   classe in progresso %}
+
+                <div class="progress-item">
+
+                    <div class="progress-header">
+
+                        <span>{{ titulo }}</span>
+
+                        <strong>
+
+                            {{ formatar_numero(quantidade) }}
+
+                            /
+
+                            {{ formatar_numero(
+                                indicadores.total_elegiveis
+                            ) }}
+
+                            ·
+
+                            {{ formatar_percentual(percentual) }}
+
+                        </strong>
+
+                    </div>
+
+                    <div class="progress-track">
+
+                        <div class="progress-fill {{ classe }}"
+
+                             style="width:
+                             {{ [percentual or 0, 100]|min }}%">
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- TABELA DE CAMPANHAS -->
+
+    <section class="panel">
+
+        <div class="panel-header">
+
+            <h2>Campanhas cadastradas</h2>
+
+        </div>
+
+        {% if campanhas %}
+
+            <div class="table-responsive">
+
+                <table class="admin-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Campanha</th>
+                            <th>Ano</th>
+                            <th>Status</th>
+                            <th>Elegíveis</th>
+                            <th>Tokens</th>
+                            <th>Iniciados</th>
+                            <th>Finalizados</th>
+                            <th>Participação</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for campanha in campanhas %}
+
+                            <tr>
+
+                                <td>
+
+                                    <strong>
+                                        {{ campanha.campanha }}
+                                    </strong>
+
+                                </td>
+
+                                <td>
+                                    {{ campanha.ano_referencia }}
+                                </td>
+
+                                <td>
+
+                                    <span class="status-badge
+                                        status-{{ campanha.status_campanha|lower }}">
+
+                                        {{ campanha.status_campanha }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    {{ formatar_numero(
+                                        campanha.total_elegiveis
+                                    ) }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ formatar_numero(
+                                        campanha.tokens_gerados
+                                    ) }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ formatar_numero(
+                                        campanha.questionarios_iniciados
+                                    ) }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ formatar_numero(
+                                        campanha.questionarios_finalizados
+                                    ) }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ formatar_percentual(
+                                        campanha.taxa_participacao
+                                    ) }}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <div class="empty-state-icon">▤</div>
+
+                <h3>Nenhuma campanha cadastrada</h3>
+
+                <p>
+                    As campanhas serão apresentadas aqui
+                    assim que forem cadastradas no sistema.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+{% endblock %}

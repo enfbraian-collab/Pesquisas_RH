@@ -1,0 +1,10 @@
+{% extends 'admin/base.html' %}
+{% block title %}Publicação{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Publicação da campanha</h1><p>{{ campanha.nome }} · {{ campanha.status }}</p></div>
+<section class="panel"><div class="panel-body"><a class="btn btn-outline" href="{{ url_for('campanhas.detalhes',id_campanha=campanha.id_campanha) }}">Voltar</a> <a class="btn btn-outline" href="{{ url_for('campanhas.previsualizar',id_campanha=campanha.id_campanha) }}">Pré-visualizar</a>
+<h2>Validação para publicação</h2>
+{% for erro in bloqueios %}<p class="alert alert-warning">{{ erro }}</p>{% else %}<p>Validações estruturais aprovadas.</p>{% endfor %}
+<p>A publicação altera o status e protege a estrutura. O acesso real dos colaboradores dependerá do módulo de tokens e participação.</p>
+<form method="post">{{ form.hidden_tag() }}<p>{{ form.confirmar() }} {{ form.confirmar.label }}</p>{% for erro in form.confirmar.errors %}<p>{{ erro }}</p>{% endfor %}{{ form.submit(class_='btn btn-primary', disabled=bool_bloqueio if bool_bloqueio is defined else bloqueios|length > 0) }}</form>
+</div></section>{% endblock %}

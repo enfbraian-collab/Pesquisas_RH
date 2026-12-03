@@ -1,0 +1,13 @@
+{% extends 'admin/base.html' %}
+{% block title %}{{ titulo|default('Campanhas GPTW') }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/campanhas.css') }}">{% endblock %}
+{% block extra_js %}<script src="{{ url_for('static', filename='js/campanhas.js') }}" defer></script>{% endblock %}
+{% block content %}
+{% macro campo(f, ajuda='', amplo=false) %}<div class="camp-field {{ 'camp-wide' if amplo else '' }}">{{ f.label }}{{ f(class_='form-control') }}{% if ajuda %}<small>{{ ajuda }}</small>{% endif %}{% for erro in f.errors %}<p class="field-error">{{ erro }}</p>{% endfor %}</div>{% endmacro %}
+<section class="camp-ui"><div class="camp-header"><div><h1>{{ titulo }}</h1><p>Configure os dados da pesquisa. A campanha permanecerá em rascunho.</p></div><a class="btn btn-outline" href="{{ url_for('campanhas.index') }}">Voltar</a></div>
+<form method="post" class="camp-form">{{ form.hidden_tag() }}{% for erro in form.csrf_token.errors %}<p class="field-error">{{ erro }}</p>{% endfor %}
+<div class="camp-panel"><h2>1. Dados gerais</h2><div class="camp-grid">{{ campo(form.nome,'',true) }}{{ campo(form.ano_referencia) }}{{ campo(form.total_elegiveis,'Quantidade prevista de colaboradores.') }}{{ campo(form.descricao,'',true) }}</div></div>
+<div class="camp-panel"><h2>2. Período de realização</h2><p>Horário de Brasília. As datas podem ser definidas posteriormente, antes da publicação.</p><div class="camp-grid">{{ campo(form.data_inicio) }}{{ campo(form.data_fim) }}</div></div>
+<div class="camp-panel"><h2>3. Apresentação ao colaborador</h2><div class="camp-grid">{{ campo(form.video_url,'Informe um endereço HTTPS. A reprodução será integrada na etapa do questionário.',true) }}{{ campo(form.mensagem_boas_vindas,'',true) }}{{ campo(form.mensagem_agradecimento,'',true) }}</div></div>
+<div class="camp-panel"><h2>4. Experiência e privacidade</h2><div class="camp-grid">{{ campo(form.perguntas_por_tela,'De 1 a 10 perguntas por tela.') }}{{ campo(form.minimo_respondentes,'Mínimo de 10. A regra será aplicada nos indicadores em etapa posterior.') }}</div><p id="camp-estimate" class="camp-note" aria-live="polite"></p></div>
+<div class="camp-actions camp-end"><a class="btn btn-outline" href="{{ url_for('campanhas.index') }}">Voltar sem salvar</a>{{ form.submit(class_='btn btn-primary') }}</div></form></section>{% endblock %}

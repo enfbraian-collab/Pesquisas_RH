@@ -1,0 +1,502 @@
+
+{% extends "admin/base.html" %}
+
+
+{% block title %}
+
+    Gerenciamento de usuários
+
+{% endblock %}
+
+
+{% block content %}
+
+    <!-- CABEÇALHO -->
+
+    <div class="dashboard-header">
+
+        <div class="page-header">
+
+            <h1>Gerenciamento de usuários</h1>
+
+            <p>
+                Administre os acessos e permissões
+                dos usuários do sistema.
+            </p>
+
+        </div>
+
+        <a href="{{ url_for('admin.criar_usuario') }}"
+           class="btn btn-primary">
+
+            + Novo usuário
+
+        </a>
+
+    </div>
+
+
+    <!-- INDICADORES -->
+
+    {% set cards = [
+
+        (
+            "♙",
+            "Total de usuários",
+            indicadores.total_usuarios
+        ),
+
+        (
+            "✓",
+            "Usuários ativos",
+            indicadores.usuarios_ativos
+        ),
+
+        (
+            "×",
+            "Usuários inativos",
+            indicadores.usuarios_inativos
+        ),
+
+        (
+            "◇",
+            "Usuários bloqueados",
+            indicadores.usuarios_bloqueados
+        ),
+
+        (
+            "↻",
+            "Alteração de senha pendente",
+            indicadores.usuarios_primeiro_acesso
+        )
+
+    ] %}
+
+
+    <div class="kpi-grid usuarios-kpi-grid">
+
+        {% for icone, titulo, valor in cards %}
+
+            <div class="kpi-card">
+
+                <div class="kpi-icon">
+
+                    {{ icone }}
+
+                </div>
+
+                <div class="kpi-label">
+
+                    {{ titulo }}
+
+                </div>
+
+                <div class="kpi-value">
+
+                    {{ valor }}
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- FILTROS -->
+
+    <section class="panel">
+
+        <div class="panel-header">
+
+            <h2>Filtros de pesquisa</h2>
+
+        </div>
+
+        <div class="panel-body">
+
+            <form method="GET"
+                  action="{{ url_for('admin.usuarios') }}"
+                  class="usuarios-filtros">
+
+                <div class="form-group">
+
+                    <label for="pesquisa">
+
+                        Pesquisar usuário
+
+                    </label>
+
+                    <input type="text"
+                           id="pesquisa"
+                           name="pesquisa"
+                           maxlength="255"
+                           value="{{ filtros.pesquisa or '' }}"
+                           placeholder="Nome, usuário ou e-mail">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="id_perfil">
+
+                        Perfil de acesso
+
+                    </label>
+
+                    <select name="id_perfil"
+                            id="id_perfil">
+
+                        <option value="">
+
+                            Todos os perfis
+
+                        </option>
+
+                        {% for perfil in perfis %}
+
+                            <option
+                                value="{{ perfil.id_perfil }}"
+
+                                {% if filtros.id_perfil
+                                      == perfil.id_perfil %}
+
+                                    selected
+
+                                {% endif %}>
+
+                                {{ perfil.nome }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="situacao">
+
+                        Situação
+
+                    </label>
+
+                    <select name="situacao"
+                            id="situacao">
+
+                        <option value="">
+
+                            Todas as situações
+
+                        </option>
+
+                        {% set situacoes = [
+
+                            ("ATIVO", "Ativo"),
+
+                            ("INATIVO", "Inativo"),
+
+                            ("BLOQUEADO", "Bloqueado"),
+
+                            (
+                                "PRIMEIRO_ACESSO",
+                                "Alteração de senha pendente"
+                            )
+
+                        ] %}
+
+                        {% for valor, descricao in situacoes %}
+
+                            <option value="{{ valor }}"
+
+                                {% if filtros.situacao == valor %}
+
+                                    selected
+
+                                {% endif %}>
+
+                                {{ descricao }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="filter-actions">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        Pesquisar
+
+                    </button>
+
+                    <a href="{{ url_for('admin.usuarios') }}"
+                       class="btn btn-secondary">
+
+                        Limpar
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- LISTAGEM -->
+
+    <section class="panel">
+
+        <div class="panel-header panel-header-flex">
+
+            <h2>Usuários cadastrados</h2>
+
+            <span class="result-count">
+
+                {{ usuarios|length }} registro(s)
+
+            </span>
+
+        </div>
+
+        {% if usuarios %}
+
+            <div class="table-responsive">
+
+                <table class="admin-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Nome / Usuário</th>
+
+                            <th>E-mail</th>
+
+                            <th>Perfil</th>
+
+                            <th>Situação</th>
+
+                            <th>Último acesso</th>
+
+                            <th>Ações</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for usuario in usuarios %}
+
+                            <tr>
+
+                                <td>
+
+                                    <div class="usuario-identificacao">
+
+                                        <div class="usuario-avatar">
+
+                                            {{ usuario.nome[:1]|upper }}
+
+                                        </div>
+
+                                        <div>
+
+                                            <strong>
+
+                                                {{ usuario.nome }}
+
+                                            </strong>
+
+                                            <span class="usuario-username">
+
+                                                {{ usuario.username }}
+
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    {{ usuario.email }}
+
+                                </td>
+
+                                <td>
+
+                                    <span class="perfil-badge
+                                        perfil-{{ usuario.perfil|lower }}">
+
+                                        {{ usuario.perfil }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <span class="status-badge
+                                        usuario-status-{{ usuario.situacao|lower }}">
+
+                                        {% if usuario.situacao == "PRIMEIRO_ACESSO" %}
+
+                                            Alteração de senha pendente
+
+                                        {% elif usuario.situacao == "ATIVO" %}
+
+                                            Ativo
+
+                                        {% elif usuario.situacao == "INATIVO" %}
+
+                                            Inativo
+
+                                        {% elif usuario.situacao == "BLOQUEADO" %}
+
+                                            Bloqueado
+
+                                        {% endif %}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    {% if usuario.ultimo_acesso %}
+
+                                        {{ usuario.ultimo_acesso.strftime(
+                                            "%d/%m/%Y %H:%M"
+                                        ) }}
+
+                                    {% else %}
+
+                                        Nunca acessou
+
+                                    {% endif %}
+
+                                </td>
+
+                                
+                                <td>
+
+                                    <div class="usuario-acoes">
+
+                                        <!-- EDITAR USUÁRIO -->
+
+                                        <a href="{{ url_for(
+                                                'admin.editar_usuario',
+                                                id_usuario=usuario.id_usuario
+                                            ) }}"
+                                        class="btn btn-small btn-outline">
+
+                                            Editar
+
+                                        </a>
+
+
+                                        <!-- REDEFINIR SENHA -->
+
+                                        {% if usuario.id_usuario != current_user.id_usuario
+                                            and usuario.ativo
+                                            and usuario.perfil_ativo %}
+
+                                            <a href="{{ url_for(
+                                                    'admin.redefinir_senha_usuario',
+                                                    id_usuario=usuario.id_usuario
+                                                ) }}"
+                                            class="btn btn-small btn-outline">
+
+                                                Redefinir senha
+
+                                            </a>
+
+
+                                            <!-- DESBLOQUEAR USUÁRIO -->
+
+                                            {% if usuario.situacao == "BLOQUEADO" %}
+
+                                                <form method="POST"
+
+                                                    action="{{ url_for(
+                                                        'admin.desbloquear_usuario',
+                                                        id_usuario=usuario.id_usuario
+                                                    ) }}"
+
+                                                    class="form-desbloqueio"
+
+                                                    onsubmit="return confirm(
+                                                        'Confirma o desbloqueio deste usuário?'
+                                                    );">
+
+                                                    {{ desbloquear_form.csrf_token(
+                                                        id='csrf_desbloquear_' ~ usuario.id_usuario
+                                                    ) }}
+
+                                                    <button type="submit"
+                                                            class="btn btn-small btn-success-outline">
+
+                                                        Desbloquear
+
+                                                    </button>
+
+                                                </form>
+
+                                            {% endif %}
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </td>
+
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <div class="empty-state-icon">♙</div>
+
+                <h3>Nenhum usuário encontrado</h3>
+
+                <p>
+
+                    Verifique os filtros informados
+                    ou cadastre um novo usuário.
+
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+{% endblock %}

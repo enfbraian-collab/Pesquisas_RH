@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>GPTW | Alterar Senha</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/auth.css') }}">
+
+</head>
+
+<body>
+
+    <main class="auth-container">
+
+        <section class="brand-panel">
+
+            <div class="brand-content">
+
+                <div class="brand-logo">GPTW</div>
+
+                <h1>Proteja seu acesso</h1>
+
+                <p>
+                    A segurança das informações começa
+                    com a proteção da sua conta.
+                </p>
+
+            </div>
+
+        </section>
+
+        <section class="form-panel">
+
+            <div class="form-content">
+
+                <span class="eyebrow">
+                    SEGURANÇA DA CONTA
+                </span>
+
+                <h2>Alterar senha</h2>
+
+                <p class="subtitle">
+
+                    Sua nova senha deve possuir
+                    pelo menos 12 caracteres.
+
+                </p>
+
+                {% with mensagens = get_flashed_messages(
+                    with_categories=true
+                ) %}
+
+                    {% for categoria, mensagem in mensagens %}
+
+                        <div class="alert alert-{{ categoria }}"
+                             role="alert">
+                            {{ mensagem }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endwith %}
+
+                <form method="POST">
+
+                    {{ form.hidden_tag() }}
+
+                    {% for campo in [
+                        form.senha_atual,
+                        form.nova_senha,
+                        form.confirmar_senha
+                    ] %}
+
+                        <div class="form-group">
+
+                            {{ campo.label }}
+
+                            {{ campo(
+                                class_="form-control",
+                                autocomplete=(
+                                    "current-password"
+                                    if campo.name == "senha_atual"
+                                    else "new-password"
+                                )
+                            ) }}
+
+                            {% for erro in campo.errors %}
+
+                                <span class="field-error">
+                                    {{ erro }}
+                                </span>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endfor %}
+
+                    {{ form.submit(class_="btn-primary") }}
+
+                </form>
+
+                <form method="POST"
+                      action="{{ url_for('auth.logout') }}">
+
+                    {{ logout_form.hidden_tag() }}
+
+                    {{ logout_form.submit(
+                        class_="btn-secondary"
+                    ) }}
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="page-footer">
+
+        Recursos Humanos |
+        Pesquisa de Clima Organizacional
+
+    </footer>
+
+</body>
+
+</html>

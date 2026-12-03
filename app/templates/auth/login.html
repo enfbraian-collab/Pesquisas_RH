@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>GPTW | Acesso Administrativo</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/auth.css') }}">
+
+</head>
+
+<body>
+
+    <main class="auth-container">
+
+        <section class="brand-panel">
+
+            <div class="brand-content">
+
+                <div class="brand-logo">GPTW</div>
+
+                <h1>Pesquisa de Clima Organizacional</h1>
+
+                <p>
+                    Construindo um ambiente de trabalho
+                    cada vez melhor.
+                </p>
+
+                <div class="brand-footer">
+                    Ambiente seguro e confidencial
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="form-panel">
+
+            <div class="form-content">
+
+                <span class="eyebrow">
+                    RECURSOS HUMANOS
+                </span>
+
+                <h2>Bem-vindo!</h2>
+
+                <p class="subtitle">
+                    Acesse o painel administrativo.
+                </p>
+
+                {% with mensagens = get_flashed_messages(
+                    with_categories=true
+                ) %}
+
+                    {% for categoria, mensagem in mensagens %}
+
+                        <div class="alert alert-{{ categoria }}"
+                             role="alert">
+                            {{ mensagem }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endwith %}
+
+                <form method="POST">
+
+                    {{ form.hidden_tag() }}
+
+                    <div class="form-group">
+
+                        {{ form.username.label }}
+
+                        {{ form.username(
+                            class_="form-control",
+                            placeholder="Informe seu usuário",
+                            autocomplete="username"
+                        ) }}
+
+                        {% for erro in form.username.errors %}
+
+                            <span class="field-error">
+                                {{ erro }}
+                            </span>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="form-group">
+
+                        {{ form.senha.label }}
+
+                        {{ form.senha(
+                            class_="form-control",
+                            placeholder="Informe sua senha",
+                            autocomplete="current-password"
+                        ) }}
+
+                        {% for erro in form.senha.errors %}
+
+                            <span class="field-error">
+                                {{ erro }}
+                            </span>
+
+                        {% endfor %}
+
+                    </div>
+
+                    {{ form.submit(class_="btn-primary") }}
+
+                </form>
+
+                <p class="access-note">
+                    Acesso restrito a usuários autorizados.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="page-footer">
+
+        Recursos Humanos |
+        Pesquisa de Clima Organizacional
+
+    </footer>
+
+</body>
+
+</html>

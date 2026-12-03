@@ -1,0 +1,230 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}
+    Redefinir senha
+{% endblock %}
+
+
+{% block content %}
+
+    <!-- CABEÇALHO -->
+
+    <div class="dashboard-header">
+
+        <div class="page-header">
+
+            <h1>Redefinir senha</h1>
+
+            <p>
+                Defina uma nova senha temporária
+                para o usuário selecionado.
+            </p>
+
+        </div>
+
+        <a href="{{ url_for('admin.usuarios') }}"
+           class="btn btn-secondary">
+
+            ← Voltar
+
+        </a>
+
+    </div>
+
+
+    <!-- FORMULÁRIO -->
+
+    <form method="POST"
+          class="usuario-form"
+          autocomplete="off">
+
+        {{ form.hidden_tag() }}
+
+        {% for erro in form.csrf_token.errors %}
+
+            <div class="alert alert-danger">
+                {{ erro }}
+            </div>
+
+        {% endfor %}
+
+
+        <!-- IDENTIFICAÇÃO DO USUÁRIO -->
+
+        <section class="panel">
+
+            <div class="panel-header">
+
+                <h2>Usuário selecionado</h2>
+
+            </div>
+
+            <div class="panel-body">
+
+                <div class="credencial-usuario">
+
+                    <div class="usuario-avatar
+                                credencial-avatar">
+
+                        {{ usuario.nome[:1]|upper }}
+
+                    </div>
+
+                    <div class="credencial-identificacao">
+
+                        <h3>{{ usuario.nome }}</h3>
+
+                        <span>
+                            {{ usuario.username }}
+                        </span>
+
+                        <span>
+                            {{ usuario.email }}
+                        </span>
+
+                        <div>
+
+                            <span class="perfil-badge
+                                perfil-{{ usuario.perfil|lower }}">
+
+                                {{ usuario.perfil }}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- NOVAS CREDENCIAIS -->
+
+        <section class="panel">
+
+            <div class="panel-header">
+
+                <h2>Nova senha temporária</h2>
+
+            </div>
+
+            <div class="panel-body">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        {{ form.senha.label }}
+
+                        {{ form.senha(
+                            class_="form-control",
+                            placeholder="Mínimo de 7 caracteres",
+                            autocomplete="new-password"
+                        ) }}
+
+                        {% for erro in form.senha.errors %}
+
+                            <span class="field-error">
+
+                                {{ erro }}
+
+                            </span>
+
+                        {% endfor %}
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        {{ form.confirmar_senha.label }}
+
+                        {{ form.confirmar_senha(
+                            class_="form-control",
+                            placeholder="Confirme a nova senha",
+                            autocomplete="new-password"
+                        ) }}
+
+                        {% for erro in form.confirmar_senha.errors %}
+
+                            <span class="field-error">
+
+                                {{ erro }}
+
+                            </span>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- ORIENTAÇÕES DE SEGURANÇA -->
+
+                <div class="credencial-aviso">
+
+                    <strong>
+                        Atenção: redefinição de credenciais
+                    </strong>
+
+                    <ul>
+
+                        <li>
+                            A senha anterior deixará de ser válida
+                            para novos logins.
+                        </li>
+
+                        <li>
+                            O usuário deverá alterar a senha
+                            temporária antes de acessar o painel.
+                        </li>
+
+                        <li>
+                            As tentativas incorretas de login
+                            serão zeradas.
+                        </li>
+
+                        <li>
+                            Eventuais bloqueios serão removidos.
+                        </li>
+
+                        <li>
+                            O perfil e as permissões serão
+                            preservados.
+                        </li>
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- BOTÕES -->
+
+        <div class="form-actions">
+
+            <a href="{{ url_for('admin.usuarios') }}"
+               class="btn btn-secondary">
+
+                Cancelar
+
+            </a>
+
+            {{ form.submit(
+                class_="btn btn-primary"
+            ) }}
+
+        </div>
+
+    </form>
+
+{% endblock %}

@@ -1,0 +1,1 @@
+document.addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('categoria'),o=document.getElementById('obrigatoria');if(c&&o){const sync=()=>{o.checked=c.value==='AFIRMATIVA_GPTW';o.disabled=true;};c.addEventListener('change',sync);sync();}});

@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>GPTW | Painel Administrativo</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/auth.css') }}">
+
+</head>
+
+<body>
+
+    <main class="auth-container">
+
+        <section class="brand-panel">
+
+            <div class="brand-content">
+
+                <div class="brand-logo">GPTW</div>
+
+                <h1>Painel Administrativo</h1>
+
+                <p>Pesquisa de Clima Organizacional</p>
+
+            </div>
+
+        </section>
+
+        <section class="form-panel">
+
+            <div class="form-content">
+
+                <span class="eyebrow">
+                    ACESSO AUTORIZADO
+                </span>
+
+                <h2>Olá, {{ current_user.nome }}!</h2>
+
+                <p class="subtitle">
+                    Sua autenticação foi realizada.
+                </p>
+
+                <div class="alert alert-success">
+
+                    Perfil: {{ current_user.perfil }}
+
+                    <br>
+
+                    Usuário: {{ current_user.username }}
+
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('auth.logout') }}">
+
+                    {{ logout_form.hidden_tag() }}
+
+                    {{ logout_form.submit(
+                        class_="btn-primary"
+                    ) }}
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

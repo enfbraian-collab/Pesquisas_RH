@@ -1,0 +1,11 @@
+GPTW — etapas 13.02 a 13.04
+1. Backup do banco e do projeto. Execute sql/etapa_13_tokens.sql no DBeaver como gptw_user (proprietário), na base gptw_pesquisa_clima. Não executar como gptw_app. Se houver erro, ROLLBACK e enviar mensagem.
+2. Mescle app com o projeto. Nenhum arquivo existente é substituído.
+3. Dentro de create_app() em app/__init__.py, antes de return app, adicione:
+    from app.blueprints.tokens import tokens_bp
+    app.register_blueprint(tokens_bp)
+4. Em app/templates/admin/base.html, dentro do bloco ROOT ou GESTOR_RH, substitua apenas o span desabilitado Tokens de acesso por:
+<a href="{{ url_for('tokens.index') }}" class="menu-item {% if request.blueprint == 'tokens' %}active{% endif %}"><span class="menu-icon">◇</span> Tokens de acesso</a>
+5. compileall app, flask --app "app:create_app" routes, run.py. openpyxl já utilizado no importador.
+6. Testar na campanha de homologação PROGRAMADA/ATIVA com fim futuro. Gerar 2, verificar Excel e atualizar página. Testar limite, invalidação, emissão substituta, acesso ANALISTA e POST sem CSRF. Não usar credenciais reais ainda.
+Decisões: limite de 10000 por lote, emissão somente publicada; invalidação de disponíveis por lote, sem alterar utilizados. Invalidados liberam capacidade; expirados por data ainda ATIVO contam no limite por precaução. Excel somente na emissão; sem links até rota pública existir. Se download falhar, confira lote e invalide disponíveis antes de emitir novamente. Não registrar credenciais em logs; revisar hide_parameters do SQLAlchemy antes da produção. Funções SQL confiam no ID do ator informado pela aplicação; não compartilhar credenciais do gptw_app. Não há garantia de anonimato se RH guardar associação nominal. Testes RDS e revisão de privilégios pendentes. Recuperação e acesso público ficam na etapa 13.05.

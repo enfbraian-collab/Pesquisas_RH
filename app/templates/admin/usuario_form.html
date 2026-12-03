@@ -1,0 +1,374 @@
+
+{% extends "admin/base.html" %}
+
+
+{% block title %}
+
+    {{ titulo }}
+
+{% endblock %}
+
+
+{% macro renderizar_campo(campo, placeholder="") %}
+
+    <div class="form-group">
+
+        {{ campo.label }}
+
+        {{ campo(
+            class_="form-control",
+            placeholder=placeholder
+        ) }}
+
+        {% for erro in campo.errors %}
+
+            <span class="field-error">
+
+                {{ erro }}
+
+            </span>
+
+        {% endfor %}
+
+    </div>
+
+{% endmacro %}
+
+
+{% block content %}
+
+    <!-- CABEÇALHO -->
+
+    <div class="dashboard-header">
+
+        <div class="page-header">
+
+            <h1>{{ titulo }}</h1>
+
+            <p>
+
+                {% if modo == "criar" %}
+
+                    Preencha as informações para
+                    conceder acesso ao sistema.
+
+                {% else %}
+
+                    Atualize os dados cadastrais
+                    e as permissões do usuário.
+
+                {% endif %}
+
+            </p>
+
+        </div>
+
+        <a href="{{ url_for('admin.usuarios') }}"
+           class="btn btn-secondary">
+
+            ← Voltar
+
+        </a>
+
+    </div>
+
+
+    <form method="POST"
+          class="usuario-form"
+          autocomplete="off">
+
+        {{ form.hidden_tag() }}
+
+        {% for erro in form.csrf_token.errors %}
+
+            <div class="alert alert-danger">
+
+                {{ erro }}
+
+            </div>
+
+        {% endfor %}
+
+
+        <!-- DADOS CADASTRAIS -->
+
+        <section class="panel">
+
+            <div class="panel-header">
+
+                <h2>Dados cadastrais</h2>
+
+            </div>
+
+            <div class="panel-body">
+
+                <div class="form-grid">
+
+                    <div class="form-full">
+
+                        {{ renderizar_campo(
+                            form.nome,
+                            "Informe o nome completo"
+                        ) }}
+
+                    </div>
+
+                    {{ renderizar_campo(
+                        form.username,
+                        "nome.sobrenome"
+                    ) }}
+
+                    {{ renderizar_campo(
+                        form.email,
+                        "E-mail institucional"
+                    ) }}
+
+                    <div class="form-full">
+
+                        {{ renderizar_campo(
+                            form.id_perfil
+                        ) }}
+
+                    </div>
+
+                </div>
+
+                <div class="form-help">
+
+                    <strong>Perfis de acesso:</strong>
+
+                    <p>
+
+                        ROOT: administração geral do sistema.
+
+                    </p>
+
+                    <p>
+
+                        GESTOR_RH: gerenciamento de campanhas,
+                        questionários e tokens.
+
+                    </p>
+
+                    <p>
+
+                        ANALISTA: consulta aos indicadores
+                        e resultados autorizados.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CREDENCIAIS DE ACESSO -->
+
+        {% if modo == "criar" %}
+
+            <section class="panel">
+
+                <div class="panel-header">
+
+                    <h2>Credenciais de acesso</h2>
+
+                </div>
+
+                <div class="panel-body">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            {{ form.senha.label }}
+
+                            {{ form.senha(
+                                class_="form-control",
+                                placeholder="Mínimo de 7 caracteres",
+                                autocomplete="new-password"
+                            ) }}
+
+                            {% for erro in form.senha.errors %}
+
+                                <span class="field-error">
+
+                                    {{ erro }}
+
+                                </span>
+
+                            {% endfor %}
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            {{ form.confirmar_senha.label }}
+
+                            {{ form.confirmar_senha(
+                                class_="form-control",
+                                placeholder="Repita a senha",
+                                autocomplete="new-password"
+                            ) }}
+
+                            {% for erro in form.confirmar_senha.errors %}
+
+                                <span class="field-error">
+
+                                    {{ erro }}
+
+                                </span>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-help">
+
+                        O usuário deverá alterar a senha
+                        temporária no primeiro acesso.
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+
+        <!-- SITUAÇÃO DO USUÁRIO -->
+
+        {% if modo == "editar" %}
+
+            <section class="panel">
+
+                <div class="panel-header">
+
+                    <h2>Situação do usuário</h2>
+
+                </div>
+
+                <div class="panel-body">
+
+                    <div class="checkbox-group">
+
+                        {{ form.ativo() }}
+
+                        {{ form.ativo.label }}
+
+                    </div>
+
+                    {% for erro in form.ativo.errors %}
+
+                        <span class="field-error">
+
+                            {{ erro }}
+
+                        </span>
+
+                    {% endfor %}
+
+                    <div class="form-help">
+
+                        Usuários desativados não poderão
+                        acessar o sistema.
+
+                        {% if usuario.id_usuario
+                              == current_user.id_usuario %}
+
+                            <p>
+
+                                Você não pode desativar
+                                seu próprio usuário nem
+                                alterar seu perfil ROOT.
+
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="usuario-detalhes">
+
+                        <div>
+
+                            <span>Data de cadastro</span>
+
+                            <strong>
+
+                                {{ usuario.criado_em.strftime(
+                                    "%d/%m/%Y %H:%M"
+                                ) }}
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Último acesso</span>
+
+                            <strong>
+
+                                {% if usuario.ultimo_acesso %}
+
+                                    {{ usuario.ultimo_acesso.strftime(
+                                        "%d/%m/%Y %H:%M"
+                                    ) }}
+
+                                {% else %}
+
+                                    Nunca acessou
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Tentativas de login</span>
+
+                            <strong>
+
+                                {{ usuario.tentativas_login }}
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+
+        <!-- BOTÕES -->
+
+        <div class="form-actions">
+
+            <a href="{{ url_for('admin.usuarios') }}"
+               class="btn btn-secondary">
+
+                Cancelar
+
+            </a>
+
+            {{ form.submit(
+                class_="btn btn-primary"
+            ) }}
+
+        </div>
+
+    </form>
+
+{% endblock %}

@@ -1,0 +1,28 @@
+# Credenciais
+.env
+.env.*
+!.env.example
+
+# Ambiente virtual
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.vscode/
+.idea/
+
+# Testes
+.pytest_cache/
+.coverage
+
+# Logs
+*.log
+
+# Arquivos locais
+instance/
+Coisas que não Entendo.txt
