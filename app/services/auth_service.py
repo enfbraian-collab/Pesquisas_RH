@@ -69,11 +69,11 @@ class AuthService:
 
         mensagem_invalida = "Usuário ou senha inválidos."
 
-        if not username or not senha:
+        if not username or not username.strip() or not senha:
             return None, mensagem_invalida
 
         if (
-            len(username) > 255
+            len(username.strip()) > 100
             or len(senha) > cls.TAMANHO_MAXIMO_SENHA
         ):
             return None, mensagem_invalida
@@ -104,6 +104,7 @@ class AuthService:
                 or not registro["perfil_ativo"]
             ):
 
+                cls.verificar_senha(cls.HASH_AUXILIAR, senha)
                 db.session.rollback()
 
                 return None, mensagem_invalida
@@ -116,6 +117,7 @@ class AuthService:
 
                 if bloqueado_ate > agora:
 
+                    cls.verificar_senha(cls.HASH_AUXILIAR, senha)
                     db.session.rollback()
 
                     return None, mensagem_invalida
@@ -166,6 +168,9 @@ class AuthService:
         confirmar_senha
     ):
 
+        if not isinstance(senha_atual, str) or not 1 <= len(senha_atual) <= cls.TAMANHO_MAXIMO_SENHA:
+            return False, "Senha atual inválida."
+
         if nova_senha != confirmar_senha:
 
             return False, "As senhas não coincidem."
@@ -195,6 +200,7 @@ class AuthService:
             if (
                 registro is None
                 or registro["id_usuario"] != usuario.id_usuario
+                or registro["versao_sessao"] != usuario.versao_sessao
                 or not registro["ativo"]
                 or not registro["perfil_ativo"]
             ):

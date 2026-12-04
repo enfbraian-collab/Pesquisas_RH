@@ -22,7 +22,7 @@ class LoginForm(FlaskForm):
             DataRequired(
                 message="Informe seu usuário."
             ),
-            Length(max=255)
+            Length(max=100)
         ]
     )
 
@@ -74,6 +74,7 @@ class AlterarSenhaForm(FlaskForm):
             DataRequired(
                 message="Confirme sua nova senha."
             ),
+            Length(max=128),
             EqualTo(
                 "nova_senha",
                 message="As senhas não coincidem."

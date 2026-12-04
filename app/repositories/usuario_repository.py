@@ -73,7 +73,7 @@ class UsuarioRepository:
 
         consulta = text(
             cls.SELECT_USUARIO + """
-            WHERE LOWER(u.username) = LOWER(:username)
+            WHERE LOWER(TRIM(u.username)) = LOWER(:username)
             FOR UPDATE OF u
             """
         )

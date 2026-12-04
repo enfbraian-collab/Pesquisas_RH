@@ -64,10 +64,10 @@ def login():
 
             session.clear()
 
-            login_user(
-                usuario,
-                remember=False
-            )
+            if not login_user(usuario, remember=False):
+                session.clear()
+                flash("Usuário ou senha inválidos.", "danger")
+                return render_template("auth/login.html", form=form)
 
             session.permanent = True
             session["versao_sessao"] = usuario.versao_sessao
@@ -88,7 +88,7 @@ def login():
 
         except Exception:
 
-            current_app.logger.exception(
+            current_app.logger.error(
                 "Erro durante a autenticação."
             )
 
@@ -147,7 +147,7 @@ def alterar_senha():
 
         except Exception:
 
-            current_app.logger.exception(
+            current_app.logger.error(
                 "Erro durante a alteração de senha."
             )
 

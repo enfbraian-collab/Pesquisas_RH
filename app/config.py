@@ -32,9 +32,19 @@ if not CERTIFICADO.is_file():
     )
 
 
+AMBIENTE = os.getenv("APP_ENV", "development").strip().lower()
+if AMBIENTE not in {"development", "production"}:
+    raise RuntimeError("APP_ENV deve ser development ou production")
+
+
 class Config:
 
+    APP_ENV = AMBIENTE
+
     SECRET_KEY = variavel_obrigatoria("SECRET_KEY")
+
+    if APP_ENV == "production" and len(SECRET_KEY) < 32:
+        raise RuntimeError("SECRET_KEY deve ter pelo menos 32 caracteres em produção")
 
     SQLALCHEMY_DATABASE_URI = URL.create(
         drivername="postgresql+psycopg",
@@ -55,15 +65,24 @@ class Config:
     SQLALCHEMY_ENGINE_OPTIONS = {
         "pool_pre_ping": True,
         "pool_recycle": 300,
-        "pool_size": 3,
-        "max_overflow": 2,
-        "pool_timeout": 15
+        "pool_size": int(os.getenv("DB_POOL_SIZE", "3")),
+        "max_overflow": int(os.getenv("DB_MAX_OVERFLOW", "2")),
+        "pool_timeout": int(os.getenv("DB_POOL_TIMEOUT", "15")),
+        "hide_parameters": True
     }
 
     DEBUG = os.getenv("FLASK_DEBUG", "0") == "1"
 
+    if APP_ENV == "production" and DEBUG:
+        raise RuntimeError("DEBUG não pode estar ativo em produção")
+
+    MAX_CONTENT_LENGTH = 10 * 1024 * 1024
+    REMEMBER_COOKIE_HTTPONLY = True
+    REMEMBER_COOKIE_SAMESITE = "Lax"
+    REMEMBER_COOKIE_SECURE = APP_ENV == "production" or not DEBUG
+
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
-    SESSION_COOKIE_SECURE = not DEBUG
+    SESSION_COOKIE_SECURE = APP_ENV == "production" or not DEBUG
 
     WTF_CSRF_ENABLED = True

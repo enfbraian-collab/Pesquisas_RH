@@ -10,6 +10,9 @@ app = create_app()
 
 if __name__ == "__main__":
 
+    if app.config["APP_ENV"] == "production":
+        raise SystemExit("Em produção, utilize Gunicorn com run:app.")
+
     with app.app_context():
 
         try:
@@ -32,10 +35,10 @@ if __name__ == "__main__":
             print("\nConexão estabelecida com sucesso!")
             print("=" * 55 + "\n")
 
-        except Exception as erro:
+        except Exception:
 
             print("\nERRO NA CONEXÃO COM O POSTGRESQL")
-            print(str(erro))
+            print("Verifique as configurações e a disponibilidade do banco.")
 
             raise SystemExit(1)
 

@@ -1,0 +1,6 @@
+Copie app/ e run.py sobre o projeto, preservando os demais arquivos.
+No .env local, acrescente APP_ENV=development e mantenha FLASK_DEBUG=1.
+Opcionais: DB_POOL_SIZE=3, DB_MAX_OVERFLOW=2, DB_POOL_TIMEOUT=15.
+Em produção: APP_ENV=production, FLASK_DEBUG=0, HTTPS obrigatório; configurar proxy confiável antes de publicar.
+Não substitua seu .env. Execute pytest e run.py.
+Validação realizada: sintaxe Python; sem execução integrada ou conexão AWS.
