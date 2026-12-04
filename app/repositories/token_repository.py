@@ -2,7 +2,7 @@ from sqlalchemy import text
 from app.database import db
 
 def listar():
-    return db.session.execute(text('SELECT c.id_campanha,c.nome,c.status,c.total_elegiveis, v.emitidos,v.disponiveis,v.invalidados,v.expirados,v.andamento,v.finalizados FROM pesquisa.campanhas c LEFT JOIN participacao.vw_totais_tokens_13 v USING(id_campanha) ORDER BY c.id_campanha DESC')).mappings().all()
+    return db.session.execute(text('SELECT c.id_campanha,c.nome,c.slug,c.status,c.total_elegiveis, v.emitidos,v.disponiveis,v.invalidados,v.expirados,v.andamento,v.finalizados FROM pesquisa.campanhas c LEFT JOIN participacao.vw_totais_tokens_13 v USING(id_campanha) ORDER BY c.id_campanha DESC')).mappings().all()
 
 def lotes(cid):
     return db.session.execute(text('SELECT * FROM participacao.vw_lotes_13 WHERE id_campanha=:cid ORDER BY id_lote DESC'),{'cid':cid}).mappings().all()

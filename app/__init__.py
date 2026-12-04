@@ -119,6 +119,10 @@ def create_app():
 
     from app.blueprints.tokens import tokens_bp
 
+    from app.blueprints.participante import participante_bp
+
+    from app.blueprints.indicadores import indicadores_bp
+
 
     # ==========================================
     # REGISTRO DOS BLUEPRINTS
@@ -131,6 +135,10 @@ def create_app():
     app.register_blueprint(campanhas_bp)
 
     app.register_blueprint(tokens_bp)
+
+    app.register_blueprint(participante_bp)
+
+    app.register_blueprint(indicadores_bp)
 
 
     # ==========================================

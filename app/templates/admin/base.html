@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -131,13 +130,27 @@
                     ANÁLISE E CONTROLE
                 </div>
 
-                <span class="menu-item disabled">
+                <!-- INDICADORES - ETAPA 15 -->
 
-                    <span class="menu-icon">▥</span>
+                {% if current_user.is_root
+                   or current_user.is_gestor_rh
+                   or current_user.is_analista %}
 
-                    Indicadores
+                    <a href="{{ url_for('indicadores.index') }}"
+                       class="menu-item
+                       {% if request.blueprint == 'indicadores' %}
+                           active
+                       {% endif %}">
 
-                </span>
+                        <span class="menu-icon">▥</span>
+
+                        Indicadores
+
+                    </a>
+
+                {% endif %}
+
+                <!-- AUDITORIA E CONFIGURAÇÕES -->
 
                 {% if current_user.is_root %}
 
