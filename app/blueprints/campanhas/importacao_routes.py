@@ -11,10 +11,10 @@ from app.services.importacao_gptw import ler_planilha, importar, ESCALA
 from app.database import db
 
 class ImportacaoForm(FlaskForm):
-    arquivo=FileField('Planilha GPTW',validators=[FileRequired(),FileAllowed(['xlsx'],'Selecione um Excel .xlsx')])
-    confirmar=BooleanField('Conferi a prévia e aceito a escala provisória')
+    arquivo=FileField('Planilha FUNFARME',validators=[FileRequired(),FileAllowed(['xlsx'],'Selecione um Excel .xlsx')])
+    confirmar=BooleanField('Conferi a prévia e aceito a escala de respostas')
     previa=SubmitField('Pré-visualizar')
-    gravar=SubmitField('Importar 80 questões')
+    gravar=SubmitField('Importar 79 questões')
 
 @campanhas_bp.route('/<int:id_campanha>/questionario/importar',methods=['GET','POST'])
 @gestor_required
@@ -28,8 +28,8 @@ def importar_questionario(id_campanha):
             if form.gravar.data:
                 if not form.confirmar.data: raise ValueError('Confirme a revisão antes de importar.')
                 importar(id_campanha,linhas)
-                flash('80 questões importadas com sucesso. Questão 80 pendente de unidades. Revise a escala antes da publicação.','success')
+                flash('79 questões importadas com sucesso. Questão 80 pendente de unidades. Revise a escala antes da publicação.','success')
                 return redirect(url_for('campanhas.questionario',id_campanha=id_campanha))
         except ValueError as e: db.session.rollback(); flash(str(e),'warning')
-        except Exception: db.session.rollback(); current_app.logger.error('Falha na importação GPTW.'); flash('Importação não concluída. Nenhum registro gravado. Confira as permissões e regras do banco.','danger')
+        except Exception: db.session.rollback(); current_app.logger.error('Falha na importação FUNFARME.'); flash('Importação não concluída. Nenhum registro gravado. Confira as permissões e regras do banco.','danger')
     return render_template('campanhas/importacao.html',campanha=campanha,form=form,linhas=linhas,escala=ESCALA,logout_form=LogoutForm())

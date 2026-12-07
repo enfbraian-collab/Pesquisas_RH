@@ -22,7 +22,7 @@ def gerar(cid):
     if not form.validate_on_submit(): abort(400)
     try:
         lote,buf=service.gerar(cid,current_user.id_usuario,form.quantidade.data)
-        resp=send_file(buf,as_attachment=True,download_name=f'gptw_lote_{lote}.xlsx',mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',max_age=0)
+        resp=send_file(buf,as_attachment=True,download_name=f'funfarme_lote_{lote}.xlsx',mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',max_age=0)
         resp.headers['Cache-Control']='no-store, private'; return resp
     except Exception:
         current_app.logger.error('Falha na emissão de lote, campanha %s',cid)

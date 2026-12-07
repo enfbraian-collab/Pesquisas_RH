@@ -26,7 +26,7 @@ def index():
 def excel(cid):
     try: d=service.carregar(cid)
     except ValueError: abort(404)
-    return send_file(service.exportar(d),as_attachment=True,download_name=f'gptw_indicadores_{cid}.xlsx',mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',max_age=0)
+    return send_file(service.exportar(d),as_attachment=True,download_name=f'funfarme_indicadores_{cid}.xlsx',mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',max_age=0)
 
 @bp.get('/abertas')
 @gestor_required

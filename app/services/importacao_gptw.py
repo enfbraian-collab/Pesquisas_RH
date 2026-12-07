@@ -4,8 +4,8 @@ from openpyxl import load_workbook
 from app.database import db
 from app.repositories.questionario_repository import QuestionarioRepository as Repo, ENTIDADES
 
-ESCALA = [('Quase nunca é verdade','DESFAVORAVEL'),('Poucas vezes é verdade','DESFAVORAVEL'),('Às vezes é verdade, às vezes não','NEUTRA'),('Muitas vezes é verdade','FAVORAVEL'),('Quase sempre é verdade','FAVORAVEL')]
-BLOCOS = ['Afirmativas GPTW','Demografias GPTW','Questões Abertas GPTW']
+ESCALA = [('Nunca','DESFAVORAVEL'),('Raramente','DESFAVORAVEL'),('Às vezes','NEUTRA'),('Frequentemente','FAVORAVEL'),('Sempre','FAVORAVEL')]
+BLOCOS = ['Afirmativas FUNFARME','Demografias FUNFARME','Questões Abertas FUNFARME']
 DIMENSOES = ['Credibilidade','Respeito','Imparcialidade','Orgulho','Camaradagem']
 
 def ler_planilha(conteudo):
@@ -15,7 +15,7 @@ def ler_planilha(conteudo):
             if sum(i.file_size for i in z.infolist())>20_000_000: raise ValueError('Arquivo descompactado muito grande.')
         wb=load_workbook(BytesIO(conteudo),read_only=True,data_only=False,keep_links=False)
         try:
-            s=wb['Questionário GPTW']
+            s=wb['Questionário FUNFARME' if 'Questionário FUNFARME' in wb.sheetnames else 'Questionário GPTW']
             s.reset_dimensions()
             linhas=[]
             for linha in s.values:
@@ -25,7 +25,7 @@ def ler_planilha(conteudo):
                 linhas.append((linha[:5]+(None,)*5)[:5])
         finally: wb.close()
     except ValueError: raise
-    except Exception: raise ValueError('Planilha inválida ou aba Questionário GPTW ausente.') from None
+    except Exception: raise ValueError('Planilha inválida ou aba de questionário ausente.') from None
     if not linhas or tuple(linhas[0])!=('Nº','Bloco','Dimensão','Pergunta ou afirmativa','Opções de resposta no PDF'): raise ValueError('Cabeçalhos incompatíveis.')
     esperados=set(range(1,83))-{71,78}
     registros=[]
@@ -41,6 +41,7 @@ def ler_planilha(conteudo):
     for n,b,d,e,a in sorted(registros,key=lambda r:r[0]):
         i=n
         bloco=BLOCOS[0 if i<=63 else 1 if i<=80 else 2]
+        if isinstance(b,str): b=b.replace('GPTW','FUNFARME')
         if n!=i or b!=bloco or not isinstance(e,str) or not e.strip() or e.startswith('='): raise ValueError(f'Linha inválida: questão {i}.')
         if i<=63 and d not in DIMENSOES or i>63 and d is not None: raise ValueError(f'Dimensão inválida: {i}.')
         opcoes=[x.strip() for x in a.split('•')] if isinstance(a,str) else []
@@ -53,7 +54,10 @@ def ler_planilha(conteudo):
         if tipo=='ESCALA_NUMERICA' and opcoes!=list(map(str,range(11))): raise ValueError('Questão 73 deve conter 0 a 10.')
         if tipo in ('LIKERT','TEXTO_LIVRE') and a is not None: raise ValueError(f'Opções inesperadas: {i}.')
         resultado.append(dict(numero=i,bloco=b,dimensao=d,enunciado=e,tipo=tipo,opcoes=opcoes))
-    return resultado
+    alvo = "Acredito que a quantia que recebo como participação nos resultados da empresa é justa"
+    excluidas = [p for p in resultado if p["enunciado"].strip().rstrip(".").casefold() == alvo.casefold() and p["tipo"] == "LIKERT"]
+    if len(excluidas) != 1: raise ValueError("A afirmativa a excluir não foi localizada de forma única na planilha original.")
+    return [p for p in resultado if p is not excluidas[0]]
 
 def importar(cid, linhas):
     def inserir(t, **dados):
@@ -64,7 +68,7 @@ def importar(cid, linhas):
         if any(Repo.listar(cid,t) for t in ENTIDADES): raise ValueError('Importação exige questionário vazio. Nenhum registro foi alterado.')
         blocos={b:inserir('blocos',codigo=f'B{i}',nome=b,ordem=i) for i,b in enumerate(BLOCOS,1)}
         dims={d:inserir('dimensoes',codigo=f'D{i}',nome=d,ordem=i,compoe_indicador=True) for i,d in enumerate(DIMENSOES,1)}
-        escala=inserir('escalas',codigo='LIKERT_GPTW',nome='Escala GPTW - revisar antes de publicar',tipo_escala='LIKERT',ativo=True)
+        escala=inserir('escalas',codigo='LIKERT_GPTW',nome='Escala FUNFARME',tipo_escala='LIKERT',ativo=True)
         for i,(rotulo,classe) in enumerate(ESCALA,1):
             inserir('escalas_itens',id_escala=escala,codigo=f'L{i}',descricao=rotulo,valor_numerico=i,ordem=i,classificacao=classe,compoe_calculo=True)
         for p in linhas:

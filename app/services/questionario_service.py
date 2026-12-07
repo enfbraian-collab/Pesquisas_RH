@@ -21,7 +21,7 @@ class QuestionarioService:
             if entidade=='perguntas':
                 afirmativa=dados['categoria']=='AFIRMATIVA_GPTW'
                 if afirmativa and (not dados['id_dimensao'] or dados['tipo_resposta']!='LIKERT'):
-                    raise ValueError('Afirmativas GPTW exigem dimensão e escala Likert.')
+                    raise ValueError('Afirmativas FUNFARME exigem dimensão e escala Likert.')
                 if dados['categoria']=='ABERTA' and dados['tipo_resposta']!='TEXTO_LIVRE':
                     raise ValueError('Perguntas abertas exigem texto livre.')
                 dados['obrigatoria']=afirmativa
