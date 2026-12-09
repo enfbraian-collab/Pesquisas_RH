@@ -145,7 +145,8 @@ def questionario14():
             perguntas=ps[p - 1],
             pagina=p,
             total=len(ps),
-            pendentes=pendentes
+            pendentes=pendentes,
+            em_revisao=request.args.get("revisao") == "1"
         )
 
     except Exception as e:
