@@ -1,0 +1,109 @@
+
+/* ==================================================
+   IDENTIDADE VISUAL FUNFARME
+   Pesquisa de Clima Organizacional
+   ================================================== */
+
+
+/* ==================================================
+   01. CONFIGURAÇÕES GERAIS DAS IMAGENS
+   ================================================== */
+
+.logo-principal,
+.logo-instituicoes {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    margin: 0 auto;
+}
+
+
+/* ==================================================
+   02. BANNER INSTITUCIONAL
+   ================================================== */
+
+.banner-institucional {
+    width: 100%;
+    margin: 0 auto 24px;
+    text-align: center;
+}
+
+.logo-principal {
+    max-width: 600px;
+}
+
+
+/* ==================================================
+   03. RODAPÉ INSTITUCIONAL
+   ================================================== */
+
+.rodape-institucional {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 16px 20px;
+    text-align: center;
+}
+
+.rodape-institucional .logo-instituicoes {
+    max-width: 521px;
+    margin: 0 auto 12px;
+    border-radius: 40px;
+    mix-blend-mode: multiply;
+}
+
+.rodape-institucional p {
+    margin: 0;
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+
+/* ==================================================
+   04. RESPONSIVIDADE — TABLETS
+   ================================================== */
+
+@media (max-width: 768px) {
+
+    .logo-principal {
+        max-width: 450px;
+    }
+
+    .banner-institucional {
+        margin-bottom: 20px;
+    }
+
+    .rodape-institucional {
+        padding: 12px 12px 16px;
+    }
+}
+
+
+/* ==================================================
+   05. RESPONSIVIDADE — CELULARES
+   ================================================== */
+
+@media (max-width: 480px) {
+
+    .logo-principal {
+        max-width: 320px;
+    }
+
+    .banner-institucional {
+        margin-bottom: 16px;
+    }
+
+    .rodape-institucional {
+        padding: 12px 8px;
+    }
+
+    .rodape-institucional .logo-instituicoes {
+        max-width: 100%;
+        margin-bottom: 8px;
+    }
+
+    .rodape-institucional p {
+        font-size: 11px;
+    }
+}

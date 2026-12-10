@@ -1,1 +1,47 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FUNFARME | Pesquisa de clima</title><link rel="stylesheet" href="{{ url_for('static',filename='css/participante.css') }}"></head><body><header><strong>FUNFARME</strong><span>Pesquisa de Clima Organizacional</span></header><main>{% block content %}{% endblock %}</main><footer>Recursos Humanos · Pesquisa de Clima</footer></body></html>
+
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>FUNFARME | Pesquisa de Clima</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/participante.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/identidade-funfarme.css') }}">
+</head>
+
+<body>
+
+    <header class="cabecalho-institucional">
+        <strong>FUNFARME</strong>
+        <span>Pesquisa de Clima Organizacional</span>
+    </header>
+
+    <main>
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+    <footer class="rodape-institucional">
+
+        <img
+            src="{{ url_for('static', filename='img/funfarme-instituicoes.webp') }}"
+            alt="Instituições do complexo FUNFARME"
+            class="logo-instituicoes"
+        >
+
+        <p>Recursos Humanos · Pesquisa de Clima</p>
+
+    </footer>
+
+</body>
+</html>
