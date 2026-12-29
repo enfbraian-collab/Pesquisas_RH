@@ -232,13 +232,33 @@
         </div>
     </div>
 
-    <div>
+    
+<div style="display:flex;align-items:center;gap:16px;">
+
+    <span>
         {{ current_user.nome }}
 
         <strong class="leader-muted">
             · LIDER
         </strong>
-    </div>
+    </span>
+
+    <form method="POST"
+          action="{{ url_for('auth.logout') }}"
+          style="margin:0;">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button type="submit"
+                class="leader-button">
+            Sair
+        </button>
+
+    </form>
+
+</div>
 
 </header>
 
