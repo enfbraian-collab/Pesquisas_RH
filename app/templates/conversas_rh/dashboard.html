@@ -1,0 +1,381 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Conversa Individual | Gestão RH</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/conversas_rh.css') }}">
+</head>
+
+<body>
+
+    <header class="topbar">
+
+        <div class="marca">
+            <strong>FUNFARME</strong>
+            <span>Gestão de Pessoas</span>
+        </div>
+
+        <div class="usuario">
+            <span>{{ current_user.nome }}</span>
+
+            <span class="perfil">
+                {{ current_user.perfil }}
+            </span>
+
+            <a href="/painel" class="btn-voltar">
+                Voltar ao painel
+            </a>
+        </div>
+
+    </header>
+
+    <main class="container">
+
+        <section class="cabecalho">
+
+            <div>
+                <span class="sobretitulo">
+                    DESENVOLVIMENTO HUMANO
+                </span>
+
+                <h1>Conversa Individual</h1>
+
+                <p>
+                    Acompanhamento gerencial das conversas,
+                    lideranças e planos de ação.
+                </p>
+            </div>
+
+            {% if campanhas %}
+
+            <form method="GET" class="filtro-campanha">
+
+                <label for="campanha">
+                    Campanha
+                </label>
+
+                <select id="campanha"
+                        name="campanha"
+                        onchange="this.form.submit()">
+
+                    {% for campanha in campanhas %}
+
+                    <option
+                        value="{{ campanha.id_campanha }}"
+                        {% if campanha_selecionada
+                        and campanha.id_campanha ==
+                        campanha_selecionada.id_campanha %}
+                        selected
+                        {% endif %}>
+
+                        {{ campanha.nome }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </form>
+
+            {% endif %}
+
+        </section>
+
+        <nav class="navegacao">
+
+            <a class="nav-item ativo"
+               href="{{ url_for('conversas_rh.dashboard') }}">
+                Visão geral
+            </a>
+
+            {% if pode_gerenciar %}
+
+            <span class="nav-item indisponivel">
+                Colaboradores
+            </span>
+
+            <span class="nav-item indisponivel">
+                Lideranças e postos
+            </span>
+
+            <span class="nav-item indisponivel">
+                Conversas
+            </span>
+
+            <span class="nav-item indisponivel">
+                Planos de ação
+            </span>
+
+            {% endif %}
+
+        </nav>
+
+        {% if campanha_selecionada %}
+
+        <section class="campanha-info">
+
+            <div>
+                <small>Campanha selecionada</small>
+
+                <strong>
+                    {{ campanha_selecionada.nome }}
+                </strong>
+            </div>
+
+            <span class="status">
+                {{ campanha_selecionada.status }}
+            </span>
+
+        </section>
+
+        <section class="titulo-secao">
+            <h2>Visão geral</h2>
+            <p>Indicadores de acompanhamento institucional</p>
+        </section>
+
+        <section class="grid-kpi">
+
+            {% set cards = [
+
+                ('Colaboradores ativos',
+                 'total_colaboradores', 'neutral'),
+
+                ('Com liderança vinculada',
+                 'colaboradores_vinculados', 'neutral'),
+
+                ('Sem liderança vinculada',
+                 'colaboradores_sem_vinculo', 'warning'),
+
+                ('Colaboradores atendidos',
+                 'colaboradores_atendidos', 'success'),
+
+                ('Colaboradores pendentes',
+                 'colaboradores_pendentes', 'warning'),
+
+                ('Conversas finalizadas',
+                 'conversas_finalizadas', 'success'),
+
+                ('Conversas em andamento',
+                 'conversas_em_andamento', 'info'),
+
+                ('Conversas canceladas',
+                 'conversas_canceladas', 'neutral')
+
+            ] %}
+
+            {% for titulo, chave, estilo in cards %}
+
+            <article class="kpi {{ estilo }}">
+
+                <span>{{ titulo }}</span>
+
+                <strong>
+                    {{ indicadores.get(chave, 0) }}
+                </strong>
+
+            </article>
+
+            {% endfor %}
+
+        </section>
+
+        <section class="painel cobertura">
+
+            <div class="painel-titulo">
+
+                <div>
+                    <h2>Cobertura da campanha</h2>
+
+                    <p>
+                        Colaboradores atendidos em relação
+                        à base ativa.
+                    </p>
+                </div>
+
+                <strong class="percentual">
+                    {{ indicadores.get(
+                        'percentual_cobertura', 0
+                    ) }}%
+                </strong>
+
+            </div>
+
+            <progress
+                max="100"
+                value="{{ indicadores.get(
+                    'percentual_cobertura', 0
+                ) }}">
+            </progress>
+
+            <div class="cobertura-legenda">
+
+                <span>
+                    {{ indicadores.get(
+                        'colaboradores_atendidos', 0
+                    ) }} atendidos
+                </span>
+
+                <span>
+                    {{ indicadores.get(
+                        'colaboradores_pendentes', 0
+                    ) }} pendentes
+                </span>
+
+            </div>
+
+        </section>
+
+        <section class="grid-detalhes">
+
+            <article class="painel">
+
+                <h2>Planos de ação</h2>
+
+                <p>
+                    Acompanhamento dos compromissos registrados.
+                </p>
+
+                <div class="indicador-linha">
+
+                    <span>Pendentes</span>
+
+                    <strong class="cor-warning">
+                        {{ indicadores.get(
+                            'planos_pendentes', 0
+                        ) }}
+                    </strong>
+
+                </div>
+
+                <div class="indicador-linha">
+
+                    <span>Atrasados</span>
+
+                    <strong class="cor-danger">
+                        {{ indicadores.get(
+                            'planos_atrasados', 0
+                        ) }}
+                    </strong>
+
+                </div>
+
+                <div class="indicador-linha">
+
+                    <span>Concluídos</span>
+
+                    <strong class="cor-success">
+                        {{ indicadores.get(
+                            'planos_concluidos', 0
+                        ) }}
+                    </strong>
+
+                </div>
+
+            </article>
+
+            {% if pode_gerenciar %}
+
+            <article class="painel">
+
+                <h2>Sinais de atenção</h2>
+
+                <p>
+                    Última conversa finalizada por colaborador.
+                </p>
+
+                <div class="indicador-linha">
+
+                    <span>
+                        <i class="ponto baixo"></i>
+                        Baixo
+                    </span>
+
+                    <strong>
+                        {{ indicadores.get('sinal_baixo', 0) }}
+                    </strong>
+
+                </div>
+
+                <div class="indicador-linha">
+
+                    <span>
+                        <i class="ponto moderado"></i>
+                        Moderado
+                    </span>
+
+                    <strong>
+                        {{ indicadores.get('sinal_moderado', 0) }}
+                    </strong>
+
+                </div>
+
+                <div class="indicador-linha">
+
+                    <span>
+                        <i class="ponto alto"></i>
+                        Alto
+                    </span>
+
+                    <strong>
+                        {{ indicadores.get('sinal_alto', 0) }}
+                    </strong>
+
+                </div>
+
+                <div class="indicador-linha">
+
+                    <span>
+                        <i class="ponto indefinido"></i>
+                        Não classificado
+                    </span>
+
+                    <strong>
+                        {{ indicadores.get(
+                            'sinal_nao_classificado', 0
+                        ) }}
+                    </strong>
+
+                </div>
+
+            </article>
+
+            {% endif %}
+
+        </section>
+
+        {% else %}
+
+        <section class="painel estado-vazio">
+
+            <h2>Nenhuma campanha disponível</h2>
+
+            <p>
+                Ainda não existem campanhas de Conversa Individual.
+            </p>
+
+        </section>
+
+        {% endif %}
+
+        <footer>
+
+            FUNFARME · Recursos Humanos
+
+            <span>
+                Ambiente de acesso restrito
+            </span>
+
+        </footer>
+
+    </main>
+
+</body>
+
+</html>

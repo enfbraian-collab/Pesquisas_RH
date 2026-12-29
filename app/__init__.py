@@ -43,7 +43,6 @@ def create_app():
 
     app.config.from_object(Config)
 
-
     # ==========================================
     # CONFIGURAÇÃO DAS SESSÕES
     # ==========================================
@@ -54,7 +53,6 @@ def create_app():
 
     app.config["SESSION_REFRESH_EACH_REQUEST"] = True
 
-
     # ==========================================
     # INICIALIZAÇÃO DAS EXTENSÕES
     # ==========================================
@@ -64,7 +62,6 @@ def create_app():
     login_manager.init_app(app)
 
     csrf.init_app(app)
-
 
     # ==========================================
     # CONFIGURAÇÃO DA AUTENTICAÇÃO
@@ -79,7 +76,6 @@ def create_app():
     login_manager.login_message_category = "warning"
 
     login_manager.session_protection = "strong"
-
 
     # ==========================================
     # CARREGAMENTO DO USUÁRIO
@@ -106,7 +102,6 @@ def create_app():
 
         return usuario
 
-
     # ==========================================
     # IMPORTAÇÃO DOS BLUEPRINTS
     # ==========================================
@@ -123,6 +118,9 @@ def create_app():
 
     from app.blueprints.indicadores import indicadores_bp
 
+    from app.blueprints.conversas import conversas_bp
+
+    from app.blueprints.conversas_rh import conversas_rh_bp
 
     # ==========================================
     # REGISTRO DOS BLUEPRINTS
@@ -140,6 +138,9 @@ def create_app():
 
     app.register_blueprint(indicadores_bp)
 
+    app.register_blueprint(conversas_bp)
+
+    app.register_blueprint(conversas_rh_bp)
 
     # ==========================================
     # VALIDAÇÃO DE ACESSO E SESSÃO
@@ -160,13 +161,11 @@ def create_app():
 
         }
 
-
         # IGNORAR ARQUIVOS ESTÁTICOS E HEALTH CHECK
 
         if request.endpoint in {"static", "health"}:
 
             return None
-
 
         # LIMPAR SESSÃO DE USUÁRIO NÃO MAIS VÁLIDO
 
@@ -193,7 +192,6 @@ def create_app():
 
             return None
 
-
         # VALIDAR SITUAÇÃO DO USUÁRIO
 
         if not current_user.is_active:
@@ -213,7 +211,6 @@ def create_app():
             return redirect(
                 url_for("auth.login")
             )
-
 
         # VALIDAR VERSÃO DA SESSÃO
 
@@ -245,7 +242,6 @@ def create_app():
                 url_for("auth.login")
             )
 
-
         # ALTERAÇÃO OBRIGATÓRIA DE SENHA
 
         if (
@@ -260,9 +256,7 @@ def create_app():
                 url_for("auth.alterar_senha")
             )
 
-
         return None
-
 
     # ==========================================
     # ROTA INICIAL
@@ -274,26 +268,34 @@ def create_app():
         if current_user.is_authenticated:
 
             return redirect(
-                url_for("admin.dashboard")
+                url_for("painel")
             )
 
         return redirect(
             url_for("auth.login")
         )
 
-
     # ==========================================
-    # COMPATIBILIDADE COM A ROTA PAINEL
+    # PAINEL - DIRECIONAMENTO POR PERFIL
     # ==========================================
 
-    @app.get("/painel")
+    @app.route("/painel")
     @login_required
     def painel():
+
+        # LÍDER - MÓDULO CONVERSA INDIVIDUAL
+
+        if current_user.perfil == "LIDER":
+
+            return redirect(
+                url_for("conversas.dashboard")
+            )
+
+        # DEMAIS PERFIS - PAINEL ADMINISTRATIVO
 
         return redirect(
             url_for("admin.dashboard")
         )
-
 
     # ==========================================
     # HEALTH CHECK
@@ -334,17 +336,29 @@ def create_app():
 
             }), 503
 
+    # ==========================================
+    # CABEÇALHOS DE SEGURANÇA
+    # ==========================================
 
     @app.after_request
     def cabecalhos_seguranca(response):
+
         response.headers["X-Content-Type-Options"] = "nosniff"
+
         response.headers["X-Frame-Options"] = "DENY"
+
         response.headers["Referrer-Policy"] = "same-origin"
+
         if request.endpoint != "static":
+
             response.headers["Cache-Control"] = "no-store"
+
         if app.config["APP_ENV"] == "production":
-            response.headers["Strict-Transport-Security"] = "max-age=31536000"
+
+            response.headers["Strict-Transport-Security"] = (
+                "max-age=31536000"
+            )
+
         return response
 
     return app
-

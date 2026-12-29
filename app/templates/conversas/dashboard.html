@@ -1,0 +1,560 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <title>Conversa Individual | Minha Equipe</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/conversas.css') }}">
+
+    <script defer
+            src="{{ url_for('static', filename='js/conversas.js') }}">
+    </script>
+
+    <style>
+        body {
+            margin: 0;
+            background: #f4f6f8;
+            color: #243447;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .leader-header {
+            background: white;
+            padding: 20px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 1px solid #e2e7ed;
+        }
+
+        .leader-main {
+            max-width: 1440px;
+            margin: auto;
+            padding: 30px 5%;
+        }
+
+        .leader-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .leader-kpi {
+            background: white;
+            padding: 20px;
+            border: 1px solid #e2e7ed;
+            border-radius: 8px;
+        }
+
+        .leader-kpi span {
+            display: block;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .leader-kpi strong {
+            display: block;
+            font-size: 30px;
+            margin-top: 10px;
+        }
+
+        .leader-panel {
+            background: white;
+            border: 1px solid #e2e7ed;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .leader-filters {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .leader-field {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .leader-field label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .leader-field input,
+        .leader-field select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce2e8;
+            border-radius: 6px;
+            background: white;
+            box-sizing: border-box;
+            font: inherit;
+        }
+
+        .leader-table-wrap {
+            overflow-x: auto;
+        }
+
+        .leader-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .leader-table th,
+        .leader-table td {
+            padding: 15px 10px;
+            border-bottom: 1px solid #e2e7ed;
+            vertical-align: middle;
+        }
+
+        .leader-table th {
+            background: #f4f6f8;
+            font-size: 12px;
+        }
+
+        .leader-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .leader-button {
+            padding: 9px 14px;
+            border: 1px solid #dce2e8;
+            border-radius: 6px;
+            background: white;
+            color: #254b5b;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .leader-primary {
+            background: #254b5b;
+            color: white;
+            border-color: #254b5b;
+        }
+
+        .leader-button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .leader-muted {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .leader-progress {
+            width: 100%;
+            height: 12px;
+            accent-color: #287858;
+        }
+
+        #mensagem {
+            padding: 14px;
+            border-radius: 6px;
+            background: #edf7f1;
+            margin-bottom: 16px;
+        }
+
+        #mensagem.erro {
+            background: #fff0f0;
+            color: #a44949;
+        }
+
+        #modal-conversa {
+            width: min(760px, 90vw);
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 1px solid #e2e7ed;
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        #modal-conversa::backdrop {
+            background: rgba(0, 0, 0, .4);
+        }
+
+        .leader-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 700px) {
+            .leader-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .leader-main {
+                padding: 20px 16px;
+            }
+
+            .leader-panel {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="leader-header">
+
+    <div>
+        <strong style="font-size:22px;color:#254b5b;">
+            FUNFARME
+        </strong>
+
+        <div class="leader-muted">
+            Gestão de Pessoas
+        </div>
+    </div>
+
+    <div>
+        {{ current_user.nome }}
+
+        <strong class="leader-muted">
+            · LIDER
+        </strong>
+    </div>
+
+</header>
+
+<main class="leader-main">
+
+    <section>
+
+        <small style="color:#287858;font-weight:700;">
+            DESENVOLVIMENTO HUMANO
+        </small>
+
+        <h1>Minha Equipe</h1>
+
+        <p class="leader-muted">
+            Acompanhe seus colaboradores, registre conversas
+            individuais e monitore os planos de ação.
+        </p>
+
+    </section>
+
+    <section class="leader-grid">
+
+        {% set cards = [
+            ('Colaboradores da equipe',
+             'total_colaboradores'),
+
+            ('Colaboradores atendidos',
+             'colaboradores_atendidos'),
+
+            ('Colaboradores pendentes',
+             'colaboradores_pendentes'),
+
+            ('Conversas em andamento',
+             'conversas_em_andamento'),
+
+            ('Planos de ação pendentes',
+             'planos_pendentes'),
+
+            ('Planos de ação atrasados',
+             'planos_atrasados')
+        ] %}
+
+        {% for titulo, chave in cards %}
+
+        <article class="leader-kpi">
+
+            <span>{{ titulo }}</span>
+
+            <strong>
+                {{ indicadores.get(chave, 0) }}
+            </strong>
+
+        </article>
+
+        {% endfor %}
+
+    </section>
+
+    <section class="leader-panel">
+
+        <h3>Cobertura histórica da equipe</h3>
+
+        <strong style="color:#287858;font-size:24px;">
+            {{ indicadores.get(
+                'percentual_cobertura_historica', 0
+            ) }}%
+        </strong>
+
+        <progress
+            class="leader-progress"
+            max="100"
+            value="{{ indicadores.get(
+                'percentual_cobertura_historica', 0
+            ) }}">
+        </progress>
+
+    </section>
+
+    <section class="leader-panel">
+
+        <h2>Colaboradores</h2>
+
+        <div class="leader-filters">
+
+            <div class="leader-field">
+
+                <label for="campanha">
+                    Campanha
+                </label>
+
+                <select id="campanha">
+
+                    {% if not campanhas %}
+
+                    <option value="">
+                        Nenhuma campanha ativa
+                    </option>
+
+                    {% endif %}
+
+                    {% for item in campanhas %}
+
+                    <option value="{{ item.id_campanha }}">
+                        {{ item.nome }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="leader-field">
+
+                <label for="busca">
+                    Buscar colaborador
+                </label>
+
+                <input
+                    id="busca"
+                    type="search"
+                    placeholder="Nome, crachá, cargo ou setor">
+
+            </div>
+
+        </div>
+
+        <div id="mensagem"
+             role="status"
+             aria-live="polite"
+             hidden>
+        </div>
+
+        <div class="leader-table-wrap">
+
+            <table class="leader-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Colaborador</th>
+                        <th>Cargo / Setor</th>
+                        <th>Última conversa</th>
+                        <th>Próxima conversa</th>
+                        <th>Planos pendentes</th>
+                        <th>Ações</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for colaborador in equipe %}
+
+                    <tr class="colaborador"
+                        data-busca="{{ colaborador.nome }}
+                        {{ colaborador.cracha }}
+                        {{ colaborador.cargo or '' }}
+                        {{ colaborador.setor or '' }}">
+
+                        <td>
+
+                            <strong>
+                                {{ colaborador.nome }}
+                            </strong>
+
+                            <div class="leader-muted">
+                                Crachá: {{ colaborador.cracha }}
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            {{ colaborador.cargo or '—' }}
+
+                            <div class="leader-muted">
+                                {{ colaborador.setor or '—' }}
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            {% if colaborador.ultima_conversa %}
+
+                                {{ colaborador.ultima_conversa.strftime(
+                                    '%d/%m/%Y'
+                                ) }}
+
+                            {% else %}
+
+                                Não realizada
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if colaborador.proxima_conversa %}
+
+                                {{ colaborador.proxima_conversa.strftime(
+                                    '%d/%m/%Y'
+                                ) }}
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {{ colaborador.planos_pendentes or 0 }}
+
+                        </td>
+
+                        <td>
+
+                            <div class="leader-actions">
+
+                                <button
+                                    type="button"
+                                    class="leader-button leader-primary"
+                                    data-acao="iniciar"
+                                    data-colaborador="{{ colaborador.id_colaborador }}"
+                                    data-conversa="{{ colaborador.id_conversa_aberta or '' }}"
+                                    {% if not campanhas and
+                                        not colaborador.id_conversa_aberta %}
+                                    disabled
+                                    {% endif %}>
+
+                                    {% if colaborador.id_conversa_aberta %}
+                                        Continuar
+                                    {% else %}
+                                        Iniciar
+                                    {% endif %}
+
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="leader-button"
+                                    data-acao="historico"
+                                    data-colaborador="{{ colaborador.id_colaborador }}">
+
+                                    Histórico
+
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="6">
+                            Nenhum colaborador vinculado.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                    <tr id="sem-resultados" hidden>
+
+                        <td colspan="6">
+                            Nenhum colaborador encontrado.
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <footer class="leader-muted">
+        FUNFARME · Recursos Humanos · Acesso restrito
+    </footer>
+
+</main>
+
+<dialog id="modal-conversa">
+
+    <div class="leader-modal-header">
+
+        <h2 id="modal-titulo">
+            Histórico individual
+        </h2>
+
+        <button
+            type="button"
+            id="fechar-modal"
+            class="leader-button">
+
+            Fechar
+
+        </button>
+
+    </div>
+
+    <div id="modal-conteudo"></div>
+
+</dialog>
+
+</body>
+
+</html>

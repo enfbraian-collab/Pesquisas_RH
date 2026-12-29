@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="csrf-token"
+          content="{{ csrf_token() }}">
+
+    <title>Conversa Individual | FUNFARME</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/conversas.css') }}">
+
+    <script id="dados-questionario"
+            type="application/json">
+        {{ questionario | tojson }}
+    </script>
+
+    <script defer
+            src="{{ url_for('static', filename='js/conversa_questionario.js') }}">
+    </script>
+
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <div class="topbar-content">
+
+        <div>
+            <strong class="brand">FUNFARME</strong>
+            <span class="brand-subtitle">
+                Gestão de Pessoas
+            </span>
+        </div>
+
+        <div class="user-info">
+            <strong>{{ current_user.nome }}</strong>
+            <span>Liderança</span>
+        </div>
+
+    </div>
+
+</header>
+
+<main class="container questionario-container">
+
+    <section class="page-heading">
+
+        <span class="eyebrow">
+            DESENVOLVIMENTO DE PESSOAS
+        </span>
+
+        <h1>Conversa Individual</h1>
+
+        <p>{{ questionario.campanha }}</p>
+
+    </section>
+
+    <!-- IDENTIFICACAO DO COLABORADOR -->
+
+    <section class="panel">
+
+        <div class="section-heading">
+
+            <div>
+
+                <span class="eyebrow">
+                    COLABORADOR
+                </span>
+
+                <h2 class="nome-colaborador">
+                    {{ questionario.colaborador.nome }}
+                </h2>
+
+                <p>
+                    {{ questionario.colaborador.cargo or 'Cargo não informado' }}
+                </p>
+
+            </div>
+
+            <span class="status andamento">
+                Em andamento
+            </span>
+
+        </div>
+
+        <div class="identificacao-grid">
+
+            <div>
+                <small>Setor</small>
+                <strong>
+                    {{ questionario.colaborador.setor or '—' }}
+                </strong>
+            </div>
+
+            <div>
+                <small>Turno</small>
+                <strong>
+                    {{ questionario.colaborador.turno or '—' }}
+                </strong>
+            </div>
+
+            <div>
+                <small>Escala</small>
+                <strong>
+                    {{ questionario.colaborador.escala or '—' }}
+                </strong>
+            </div>
+
+            <div>
+                <small>Data de admissão</small>
+                <strong id="data-admissao">—</strong>
+            </div>
+
+            <div>
+                <small>Tempo de casa</small>
+                <strong id="tempo-casa">—</strong>
+            </div>
+
+            <div>
+                <small>Líder responsável</small>
+                <strong>{{ questionario.lider }}</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- PROGRESSO -->
+
+    <section class="panel">
+
+        <div class="section-heading">
+
+            <div>
+                <h2 id="titulo-pagina">
+                    Carregando...
+                </h2>
+
+                <p id="contador-respostas"></p>
+            </div>
+
+            <strong id="percentual-progresso"
+                    class="coverage-value">
+                0%
+            </strong>
+
+        </div>
+
+        <progress id="progresso"
+                  max="100"
+                  value="0">
+        </progress>
+
+        <div id="etapas"
+             class="etapas-questionario">
+        </div>
+
+    </section>
+
+    <!-- MENSAGENS -->
+
+    <div id="mensagem-questionario"
+         class="message"
+         role="status"
+         aria-live="polite"
+         hidden>
+    </div>
+
+    <!-- PERGUNTAS DINAMICAS -->
+
+    <section class="panel">
+
+        <div id="perguntas"></div>
+
+        <div class="navegacao-questionario">
+
+            <button type="button"
+                    id="btn-voltar"
+                    class="btn btn-secondary">
+                Anterior
+            </button>
+
+            <button type="button"
+                    id="btn-salvar-sair"
+                    class="btn btn-secondary">
+                Salvar e sair
+            </button>
+
+            <button type="button"
+                    id="btn-avancar"
+                    class="btn btn-primary">
+                Avançar
+            </button>
+
+        </div>
+
+        <p id="status-salvamento"
+           class="status-salvamento"
+           aria-live="polite">
+            As respostas serão salvas ao navegar.
+        </p>
+
+    </section>
+
+    <p class="aviso-confidencialidade">
+
+        Registro de uso restrito à gestão de pessoas.
+        Registre somente informações pertinentes à conversa.
+
+    </p>
+
+</main>
+
+<footer>
+    FUNFARME · Recursos Humanos
+</footer>
+
+</body>
+
+</html>

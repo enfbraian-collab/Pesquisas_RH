@@ -1,0 +1,443 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="csrf-token"
+          content="{{ csrf_token() }}">
+
+    <title>Acompanhamento Individual | FUNFARME</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/conversas.css') }}">
+
+    <script id="dados-acompanhamento"
+            type="application/json">
+        {{ registro | tojson }}
+    </script>
+
+    <script defer
+            src="{{ url_for('static', filename='js/conversa_acompanhamento.js') }}">
+    </script>
+
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <div class="topbar-content">
+
+        <div>
+            <strong class="brand">FUNFARME</strong>
+            <span class="brand-subtitle">
+                Gestão de Pessoas
+            </span>
+        </div>
+
+        <div class="user-info">
+            <strong>{{ current_user.nome }}</strong>
+            <span>Liderança</span>
+        </div>
+
+    </div>
+
+</header>
+
+<main class="container questionario-container">
+
+    <section class="page-heading">
+
+        <span class="eyebrow">
+            DESENVOLVIMENTO DE PESSOAS
+        </span>
+
+        <h1>Compromissos e próximos passos</h1>
+
+        <p>
+            Registre os compromissos estabelecidos
+            e acompanhe o desenvolvimento do colaborador.
+        </p>
+
+    </section>
+
+    <!-- IDENTIFICACAO -->
+
+    <section class="panel">
+
+        <div class="section-heading">
+
+            <div>
+
+                <span class="eyebrow">COLABORADOR</span>
+
+                <h2 class="nome-colaborador">
+                    {{ registro.colaborador }}
+                </h2>
+
+                <p>
+                    {{ registro.cargo or '—' }}
+                    ·
+                    {{ registro.setor or '—' }}
+                </p>
+
+            </div>
+
+            <span class="status
+                {{ 'atendido' if registro.status == 'FINALIZADA' else 'andamento' }}">
+
+                {{ 'Conversa finalizada'
+                   if registro.status == 'FINALIZADA'
+                   else 'Em andamento' }}
+
+            </span>
+
+        </div>
+
+        <div class="identificacao-grid">
+
+            <div>
+                <small>Campanha</small>
+                <strong>{{ registro.campanha }}</strong>
+            </div>
+
+            <div>
+                <small>Data da conversa</small>
+                <strong id="data-conversa">—</strong>
+            </div>
+
+            <div>
+                <small>Líder responsável</small>
+                <strong>{{ registro.lider }}</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <div id="mensagem-acompanhamento"
+         class="message"
+         role="status"
+         aria-live="polite"
+         hidden>
+    </div>
+
+    <!-- ACOMPANHAMENTO -->
+
+    <section class="panel">
+
+        <div class="section-heading">
+
+            <div>
+                <h2>Acompanhamento individual</h2>
+                <p>
+                    Defina a necessidade de acompanhamento
+                    e a próxima conversa.
+                </p>
+            </div>
+
+        </div>
+
+        <form id="form-acompanhamento">
+
+            <label class="campo-label">
+                Sinal de atenção
+            </label>
+
+            <div class="sinais-grid">
+
+                <label class="sinal-card sinal-baixo">
+
+                    <input type="radio"
+                           name="sinal_atencao"
+                           value="BAIXO">
+
+                    <div>
+                        <strong>Baixo</strong>
+                        <small>Acompanhamento habitual</small>
+                    </div>
+
+                </label>
+
+                <label class="sinal-card sinal-moderado">
+
+                    <input type="radio"
+                           name="sinal_atencao"
+                           value="MODERADO">
+
+                    <div>
+                        <strong>Moderado</strong>
+                        <small>Necessita acompanhamento</small>
+                    </div>
+
+                </label>
+
+                <label class="sinal-card sinal-alto">
+
+                    <input type="radio"
+                           name="sinal_atencao"
+                           value="ALTO">
+
+                    <div>
+                        <strong>Alto</strong>
+                        <small>Atenção prioritária</small>
+                    </div>
+
+                </label>
+
+            </div>
+
+            <button type="button"
+                    id="limpar-sinal"
+                    class="btn btn-secondary limpar-resposta">
+                Limpar classificação
+            </button>
+
+            <div class="campo-formulario">
+
+                <label for="proxima-conversa">
+                    Próxima conversa
+                </label>
+
+                <input type="date"
+                       id="proxima-conversa">
+
+            </div>
+
+            <div class="acoes-formulario">
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    Salvar acompanhamento
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- NOVO PLANO DE ACAO -->
+
+    <section class="panel">
+
+        <div class="section-heading">
+
+            <div>
+                <h2>Novo plano de ação</h2>
+                <p>
+                    Transforme os pontos discutidos
+                    em compromissos concretos.
+                </p>
+            </div>
+
+        </div>
+
+        <form id="form-plano">
+
+            <div class="campo-formulario">
+
+                <label for="acao">
+                    Ação combinada *
+                </label>
+
+                <textarea id="acao"
+                          class="campo-resposta"
+                          maxlength="4000"
+                          rows="4"
+                          required
+                          placeholder="Descreva o compromisso estabelecido..."></textarea>
+
+            </div>
+
+            <div class="form-grid">
+
+                <div class="campo-formulario">
+
+                    <label for="responsavel">
+                        Responsável *
+                    </label>
+
+                    <select id="responsavel" required>
+
+                        <option value="">Selecione</option>
+
+                        <option value="LIDER">
+                            Líder
+                        </option>
+
+                        <option value="COLABORADOR">
+                            Colaborador
+                        </option>
+
+                        <option value="LIDER_E_COLABORADOR">
+                            Líder e colaborador
+                        </option>
+
+                        <option value="RH">
+                            Recursos Humanos
+                        </option>
+
+                        <option value="MEDICINA_TRABALHO">
+                            Medicina do Trabalho
+                        </option>
+
+                        <option value="GERENCIA">
+                            Gerência
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="campo-formulario">
+
+                    <label for="prazo">
+                        Prazo para conclusão *
+                    </label>
+
+                    <input type="date"
+                           id="prazo"
+                           required>
+
+                </div>
+
+                <div class="campo-formulario">
+
+                    <label for="encaminhamento">
+                        Encaminhamento
+                    </label>
+
+                    <select id="encaminhamento">
+
+                        <option value="NENHUM">
+                            Nenhum
+                        </option>
+
+                        <option value="RH">
+                            Recursos Humanos
+                        </option>
+
+                        <option value="MEDICINA_TRABALHO_SESMT">
+                            Medicina do Trabalho / SESMT
+                        </option>
+
+                        <option value="GERENCIA">
+                            Gerência
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <div class="campo-formulario">
+
+                <label for="observacoes">
+                    Observações complementares
+                </label>
+
+                <textarea id="observacoes"
+                          class="campo-resposta"
+                          maxlength="4000"
+                          rows="3"
+                          placeholder="Informações adicionais, se necessário..."></textarea>
+
+            </div>
+
+            <div class="acoes-formulario">
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    + Adicionar plano de ação
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- PLANOS CADASTRADOS -->
+
+    <section class="panel">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>Planos de ação cadastrados</h2>
+
+                <p id="contador-planos"></p>
+
+            </div>
+
+        </div>
+
+        <div class="planos-indicadores">
+
+            <div>
+                <small>Pendentes</small>
+                <strong id="planos-pendentes">0</strong>
+            </div>
+
+            <div>
+                <small>Em andamento</small>
+                <strong id="planos-andamento">0</strong>
+            </div>
+
+            <div>
+                <small>Concluídos</small>
+                <strong id="planos-concluidos">0</strong>
+            </div>
+
+            <div>
+                <small>Atrasados</small>
+                <strong id="planos-atrasados">0</strong>
+            </div>
+
+        </div>
+
+        <div id="lista-planos"></div>
+
+    </section>
+
+    <div class="acoes-formulario">
+
+        <a href="{{ url_for('conversas.dashboard') }}"
+           id="voltar-equipe"
+           class="btn btn-secondary">
+
+            Voltar à minha equipe
+
+        </a>
+
+    </div>
+
+    <p class="aviso-confidencialidade">
+
+        Informações confidenciais de uso restrito
+        à gestão de pessoas.
+
+    </p>
+
+</main>
+
+<footer>
+    FUNFARME · Recursos Humanos
+</footer>
+
+</body>
+
+</html>
